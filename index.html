@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Dave's Cookbook</title>
+  <style>
+    :root {
+      --bg-paper: #F7F2E9;
+      --card-bg: #FFFFFF;
+      --header-tint: #EFE5D5;
+      --terracotta: #C86446;
+      --terracotta-dark: #A84E33;
+      --ink: #38281E;
+      --ink-muted: #78675B;
+      --border: #DFD5C5;
+      --green-bg: #E5F2E8;
+      --green-text: #276738;
+      --green-border: #B7DEC1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--terracotta);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:active {
+      background-color: var(--terracotta-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--card-bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    /* Search & Filter Bar */
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--terracotta);
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 1.05rem;
+      padding: 8px 4px;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .clear-btn {
+      background: var(--header-tint);
+      border: none;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      margin-right: 6px;
+      display: none;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chip {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .sync-status {
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* Recipe Index List */
+    .recipe-list {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(56, 40, 30, 0.04);
+    }
+
+    .recipe-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .recipe-item:last-child {
+      border-bottom: none;
+    }
+
+    .recipe-item .bullet {
+      margin-right: 10px;
+      color: var(--terracotta);
+    }
+
+    .recipe-item.selected {
+      background-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+
+    .recipe-item.selected .bullet {
+      color: #FFFFFF;
+    }
+
+    .recipe-item .mini-badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-weight: 700;
+    }
+
+    .recipe-item.selected .mini-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* Recipe Detail Card */
+    .recipe-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(56, 40, 30, 0.06);
+    }
+
+    .card-header {
+      background: var(--header-tint);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .made-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    .made-toggle.checked {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    .made-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: var(--border);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .made-toggle.checked .made-box {
+      background: #2E8540;
+    }
+
+    .meta-bar {
+      display: flex;
+      background: #FAF6F0;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .meta-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-item:first-child {
+      border-right: 1px solid var(--border);
+      padding-right: 12px;
+    }
+
+    .meta-item:last-child {
+      padding-left: 16px;
+    }
+
+    .card-body {
+      padding: 18px 20px 24px;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .ingredients-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px 18px;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ing-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .ing-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--terracotta);
+      flex-shrink: 0;
+    }
+
+    .ing-row.done span {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .method-list {
+      margin: 0 0 20px;
+      padding-left: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .method-list li {
+      margin-bottom: 10px;
+      font-size: 1.02rem;
+      padding-left: 4px;
+    }
+
+    .notes-box {
+      background: #FAF6F0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .notes-box textarea {
+      width: 100%;
+      min-height: 70px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #fff;
+      resize: vertical;
+      margin-top: 6px;
+    }
+
+    .notes-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .source-note {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    /* Modal for Adding Recipes */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 20, 15, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-paper);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .empty-state {
+      padding: 24px;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#C86446" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+        <h1>Dave's Cookbook</h1>
+      </div>
+      <div class="header-actions">
+        <button class="btn-secondary" onclick="fetchRecipes(true)" title="Sync with Google Sheet">↻ Sync</button>
+        <button class="btn-primary" onclick="openModal()">+ Add Recipe</button>
+      </div>
+    </header>
+
+    <!-- Search -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search recipes, ingredients, or tags..." oninput="handleSearch()" />
+      <button class="clear-btn" id="clearSearchBtn" onclick="clearSearch()">✕</button>
+      <span style="color: var(--ink-muted); font-size: 1.1rem;">🔍</span>
+    </div>
+
+    <!-- Quick Filters -->
+    <div class="filter-row">
+      <button class="chip active" id="filterAll" onclick="setFilter('all')">All Recipes</button>
+      <button class="chip" id="filterMade" onclick="setFilter('made')">✓ Tried & Tested</button>
+      <button class="chip" id="filterUntried" onclick="setFilter('untried')">To Try</button>
+      <span class="sync-status" id="syncStatus">Loading...</span>
+    </div>
+
+    <!-- Search Results List -->
+    <div class="recipe-list" id="recipeList"></div>
+
+    <!-- Active Recipe Detail Card -->
+    <div id="recipeDetail"></div>
+  </div>
+
+  <!-- Add Recipe Modal -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0; font-size:1.3rem;">Add New Recipe</h2>
+        <button class="btn-secondary" onclick="closeModal()">✕</button>
+      </div>
+      <form id="addRecipeForm" onsubmit="submitNewRecipe(event)">
+        <div class="form-group">
+          <label>Recipe Title *</label>
+          <input type="text" id="newTitle" required placeholder="e.g., Crispy Katsu Chicken" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prep Time</label>
+            <input type="text" id="newPrep" placeholder="e.g., 15 mins" />
+          </div>
+          <div class="form-group">
+            <label>Cook Time</label>
+            <input type="text" id="newCook" placeholder="e.g., 20 mins" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tags (comma-separated)</label>
+          <input type="text" id="newTags" placeholder="e.g., chicken, japanese, gluten-free" />
+        </div>
+        <div class="form-group">
+          <label>Ingredients (one per line) *</label>
+          <textarea id="newIngredients" rows="4" required placeholder="500g chicken breast
+2 eggs, beaten
+100g gluten-free panko"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Method Steps (one per line) *</label>
+          <textarea id="newMethod" rows="4" required placeholder="Flatten chicken breasts evenly.
+Dip in egg then coat in panko.
+Shallow fry until golden."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Source / Pairing Notes</label>
+          <input type="text" id="newSource" placeholder="e.g., Serve with katsu curry sauce and sticky rice" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveNewBtn">Save to Cookbook</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: Paste your Google Apps Script Web App URL below
+    // =========================================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzxN5RQr9WX3lKJR0XjVgeobfUgpR-XKTKtIfkOTWmNFXWl9S05IhX0c35LwXsIq7DifQ/exec";
+
+    let allRecipes = [];
+    let selectedId = null;
+    let currentFilter = 'all';
+
+    // Load cached recipes immediately so kitchen tablet works offline
+    function init() {
+      const cached = localStorage.getItem('daves_cookbook_cache');
+      if (cached) {
+        allRecipes = JSON.parse(cached);
+        if (allRecipes.length > 0) selectedId = allRecipes[0].ID;
+        render();
+        setStatus('Loaded from device cache');
+      }
+      fetchRecipes(false);
+    }
+
+    function setStatus(msg) {
+      document.getElementById('syncStatus').textContent = msg;
+    }
+
+    async function fetchRecipes(manual) {
+      if (APPS_SCRIPT_URL.includes("PASTE_YOUR")) {
+        setStatus('Demo mode (Add Apps Script URL to sync)');
+        if (allRecipes.length === 0) loadFallbackDemo();
+        return;
+      }
+
+      if (manual) setStatus('Syncing...');
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const data = await res.json();
+        if (data.status === 'success') {
+          allRecipes = data.recipes;
+          localStorage.setItem('daves_cookbook_cache', JSON.stringify(allRecipes));
+          if (!selectedId && allRecipes.length > 0) {
+            selectedId = allRecipes[0].ID;
+          }
+          render();
+          const now = new Date();
+          setStatus('Synced ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        }
+      } catch (err) {
+        setStatus('Offline (using cached recipes)');
+      }
+    }
+
+    function loadFallbackDemo() {
+      allRecipes = [
+        {
+          ID: "001",
+          Title: "Teriyaki Chicken Thighs",
+          Tags: "chicken, quick, weekday, asian, gluten-free",
+          Prep_Time: "10 mins",
+          Cook_Time: "15 mins",
+          Ingredients: "600g boneless skinless chicken thighs|3 tbsp tamari (gluten-free soy sauce)|1.5 tbsp mirin|1 tbsp honey or sugar-free syrup|1 tsp grated fresh ginger|1 clove garlic, minced|1 tsp sesame oil",
+          Method: "1. Pat chicken thighs dry and trim excess fat.|2. Whisk tamari, mirin, honey, ginger, garlic, and sesame oil in a small bowl.|3. Sear chicken thighs over medium-high heat (5-6 mins per side).|4. Pour in sauce and bubble 1-2 mins until glossy and thickened.|5. Slice and serve with steamed greens.",
+          Source_Notes: "Works great with steamed tenderstem broccoli or pak choi",
+          Recipe_Made: true,
+          Improvement_Notes: "Score the thicker parts of the thighs so they cook evenly and absorb more glaze."
+        }
+      ];
+      selectedId = "001";
+      render();
+    }
+
+    function handleSearch() {
+      const q = document.getElementById('searchInput').value;
+      document.getElementById('clearSearchBtn').style.display = q ? 'inline-block' : 'none';
+      render();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      render();
+    }
+
+    function setFilter(type) {
+      currentFilter = type;
+      document.getElementById('filterAll').classList.toggle('active', type === 'all');
+      document.getElementById('filterMade').classList.toggle('active', type === 'made');
+      document.getElementById('filterUntried').classList.toggle('active', type === 'untried');
+      render();
+    }
+
+    function getFilteredRecipes() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      return allRecipes.filter(r => {
+        const isMade = r.Recipe_Made === true || String(r.Recipe_Made).toUpperCase() === 'TRUE';
+        if (currentFilter === 'made' && !isMade) return false;
+        if (currentFilter === 'untried' && isMade) return false;
+
+        if (!q) return true;
+        const haystack = [r.Title, r.Tags, r.Ingredients, r.Source_Notes].join(' ').toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function render() {
+      const filtered = getFilteredRecipes();
+      const listEl = document.getElementById('recipeList');
+      const detailEl = document.getElementById('recipeDetail');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">No matching recipes found.</div>';
+        detailEl.innerHTML = '';
+        return;
+      }
+
+      // Ensure selectedId is in filtered list
+      if (!filtered.some(r => String(r.ID) === String(selectedId))) {
+        selectedId = filtered[0].ID;
+      }
+
+      listEl.innerHTML = filtered.map(r => {
+        const isSelected = String(r.ID) === String(selectedId);
+        const isMade = r.Recipe_Made === true || String(r.Recipe_Made).toUpperCase() === 'TRUE';
+        return `
+          <div class="recipe-item ${isSelected ? 'selected' : ''}" onclick="selectRecipe('${r.ID}')">
+            <div><span class="bullet">•</span>${escapeHtml(r.Title)}</div>
+            ${isMade ? '<span class="mini-badge">✓ Made</span>' : ''}
+          </div>
+        `;
+      }).join('');
+
+      const active = filtered.find(r => String(r.ID) === String(selectedId)) || filtered[0];
+      renderDetail(active);
+    }
+
+    function selectRecipe(id) {
+      selectedId = id;
+      render();
+    }
+
+    function renderDetail(r) {
+      const isMade = r.Recipe_Made === true || String(r.Recipe_Made).toUpperCase() === 'TRUE';
+      const ingredients = String(r.Ingredients || '').split('|').map(s => s.trim()).filter(Boolean);
+      const steps = String(r.Method || '').split('|').map(s => s.trim().replace(/^\d+\.\s*/, '')).filter(Boolean);
+
+      document.getElementById('recipeDetail').innerHTML = `
+        <div class="recipe-card">
+          <div class="card-header">
+            <h2 class="card-title">${escapeHtml(r.Title)}</h2>
+            <button class="made-toggle ${isMade ? 'checked' : ''}" onclick="toggleMade('${r.ID}')">
+              <div class="made-box">${isMade ? '✓' : ''}</div>
+              <div>
+                <div style="font-weight:700;">Recipe Made</div>
+                <div style="font-size:0.75rem;">${isMade ? 'Tried & Tested' : 'Not made yet'}</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="meta-bar">
+            <div class="meta-item">🕒 Prep: ${escapeHtml(r.Prep_Time || '—')}</div>
+            <div class="meta-item">⏱️ Cook: ${escapeHtml(r.Cook_Time || '—')}</div>
+          </div>
+
+          <div class="card-body">
+            <h3>Ingredients</h3>
+            <div class="ingredients-grid">
+              ${ingredients.map((item, idx) => `
+                <label class="ing-row" id="ing-${idx}">
+                  <input type="checkbox" onchange="document.getElementById('ing-${idx}').classList.toggle('done', this.checked)" />
+                  <span>${escapeHtml(item)}</span>
+                </label>
+              `).join('')}
+            </div>
+
+            <h3>Method</h3>
+            <ol class="method-list">
+              ${steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}
+            </ol>
+
+            <h3>Notes & Improvements</h3>
+            <div class="notes-box">
+              ${r.Source_Notes ? `<div class="source-note" style="margin-bottom:6px;">Tip: ${escapeHtml(r.Source_Notes)}</div>` : ''}
+              <textarea id="notesInput" placeholder="Add cooking tweaks, timing notes, or seasoning adjustments...">${escapeHtml(r.Improvement_Notes || '')}</textarea>
+              <div class="notes-footer">
+                <span id="noteSaveStatus" style="font-size:0.82rem; color:var(--ink-muted);"></span>
+                <button class="btn-primary" onclick="saveNotes('${r.ID}')">Save Notes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function toggleMade(id) {
+      const recipe = allRecipes.find(r => String(r.ID) === String(id));
+      if (!recipe) return;
+      const current = recipe.Recipe_Made === true || String(recipe.Recipe_Made).toUpperCase() === 'TRUE';
+      const nextState = !current;
+
+      recipe.Recipe_Made = nextState;
+      localStorage.setItem('daves_cookbook_cache', JSON.stringify(allRecipes));
+      render();
+
+      if (!APPS_SCRIPT_URL.includes("PASTE_YOUR")) {
+        setStatus('Saving...');
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'update', id: id, recipe_made: nextState })
+        });
+        setStatus('Saved to Sheet');
+      }
+    }
+
+    async function saveNotes(id) {
+      const notes = document.getElementById('notesInput').value;
+      const recipe = allRecipes.find(r => String(r.ID) === String(id));
+      if (!recipe) return;
+
+      recipe.Improvement_Notes = notes;
+      localStorage.setItem('daves_cookbook_cache', JSON.stringify(allRecipes));
+      const statusEl = document.getElementById('noteSaveStatus');
+      statusEl.textContent = 'Saving...';
+
+      if (!APPS_SCRIPT_URL.includes("PASTE_YOUR")) {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'update', id: id, improvement_notes: notes })
+        });
+      }
+      statusEl.textContent = '✓ Saved!';
+      setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 2500);
+    }
+
+    function openModal() {
+      document.getElementById('addModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('addModal').classList.remove('open');
+    }
+
+    async function submitNewRecipe(e) {
+      e.preventDefault();
+      const btn = document.getElementById('saveNewBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const payload = {
+        action: 'add',
+        title: document.getElementById('newTitle').value.trim(),
+        prep_time: document.getElementById('newPrep').value.trim(),
+        cook_time: document.getElementById('newCook').value.trim(),
+        tags: document.getElementById('newTags').value.trim(),
+        ingredients: document.getElementById('newIngredients').value.split('\n').map(s => s.trim()).filter(Boolean).join('|'),
+        method: document.getElementById('newMethod').value.split('\n').map(s => s.trim()).filter(Boolean).join('|'),
+        source_notes: document.getElementById('newSource').value.trim()
+      };
+
+      if (!APPS_SCRIPT_URL.includes("PASTE_YOUR")) {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        await fetchRecipes(true);
+      } else {
+        payload.ID = String(allRecipes.length + 1).padStart(3, '0');
+        payload.Title = payload.title;
+        payload.Prep_Time = payload.prep_time;
+        payload.Cook_Time = payload.cook_time;
+        payload.Tags = payload.tags;
+        payload.Ingredients = payload.ingredients;
+        payload.Method = payload.method;
+        payload.Source_Notes = payload.source_notes;
+        payload.Recipe_Made = false;
+        payload.Improvement_Notes = '';
+        allRecipes.push(payload);
+        selectedId = payload.ID;
+        render();
+      }
+
+      document.getElementById('addRecipeForm').reset();
+      btn.disabled = false;
+      btn.textContent = 'Save to Cookbook';
+      closeModal();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    init();
+  </script>
+</body>
+</html>
