@@ -19,6 +19,12 @@
       --green-bg: #E5F2E8;
       --green-text: #276738;
       --green-border: #B7DEC1;
+      --gold-bg: #FEF6E0;
+      --gold-text: #946200;
+      --gold-border: #F3D999;
+      --blue-bg: #E6F0FA;
+      --blue-text: #1E568E;
+      --blue-border: #B8D4F0;
     }
 
     * {
@@ -41,7 +47,6 @@
       padding: 18px 16px 48px;
     }
 
-    /* Header */
     header {
       display: flex;
       justify-content: space-between;
@@ -89,6 +94,11 @@
       background-color: var(--terracotta-dark);
     }
 
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-secondary {
       background-color: var(--card-bg);
       color: var(--ink);
@@ -97,7 +107,6 @@
       font-size: 0.9rem;
     }
 
-    /* Search & Filter Bar */
     .search-box {
       position: relative;
       display: flex;
@@ -136,7 +145,7 @@
 
     .filter-row {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 14px;
       flex-wrap: wrap;
       align-items: center;
@@ -146,9 +155,9 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       color: var(--ink-muted);
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .chip.active {
@@ -163,7 +172,6 @@
       color: var(--ink-muted);
     }
 
-    /* Recipe Index List */
     .recipe-list {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -179,6 +187,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       cursor: pointer;
       font-size: 1.05rem;
       font-weight: 600;
@@ -202,21 +211,30 @@
       color: #FFFFFF;
     }
 
-    .recipe-item .mini-badge {
-      font-size: 0.75rem;
-      padding: 2px 8px;
+    .badge-group {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .mini-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: var(--green-bg);
-      color: var(--green-text);
       font-weight: 700;
     }
 
+    .badge-made { background: var(--green-bg); color: var(--green-text); }
+    .badge-fav { background: var(--gold-bg); color: var(--gold-text); }
+    .badge-soon { background: var(--blue-bg); color: var(--blue-text); }
+
     .recipe-item.selected .mini-badge {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.24);
       color: #fff;
     }
 
-    /* Recipe Detail Card */
     .recipe-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -229,10 +247,8 @@
       background: var(--header-tint);
       padding: 16px 20px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       gap: 12px;
-      flex-wrap: wrap;
       border-bottom: 1px solid var(--border);
     }
 
@@ -242,7 +258,13 @@
       font-weight: 800;
     }
 
-    .made-toggle {
+    .status-toggles {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-btn {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -251,17 +273,11 @@
       border: 1px solid var(--border);
       background: var(--card-bg);
       color: var(--ink-muted);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       text-align: left;
     }
 
-    .made-toggle.checked {
-      background: var(--green-bg);
-      border-color: var(--green-border);
-      color: var(--green-text);
-    }
-
-    .made-box {
+    .status-box {
       width: 20px;
       height: 20px;
       border-radius: 5px;
@@ -272,11 +288,29 @@
       justify-content: center;
       font-weight: 800;
       font-size: 0.85rem;
+      flex-shrink: 0;
     }
 
-    .made-toggle.checked .made-box {
-      background: #2E8540;
+    .status-btn.made-active {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
     }
+    .status-btn.made-active .status-box { background: #2E8540; }
+
+    .status-btn.fav-active {
+      background: var(--gold-bg);
+      border-color: var(--gold-border);
+      color: var(--gold-text);
+    }
+    .status-btn.fav-active .status-box { background: #D99B00; }
+
+    .status-btn.soon-active {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+      color: var(--blue-text);
+    }
+    .status-btn.soon-active .status-box { background: #2B6CB0; }
 
     .meta-bar {
       display: flex;
@@ -393,7 +427,7 @@
       font-style: italic;
     }
 
-    /* Modal for Adding Recipes */
+    /* Modal & Screenshot Importer */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -420,6 +454,44 @@
       border: 1px solid var(--border);
     }
 
+    .screenshot-box {
+      background: var(--card-bg);
+      border: 2px dashed var(--terracotta);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .screenshot-box p {
+      margin: 4px 0 10px;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .thumb-strip {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .thumb-strip img {
+      width: 56px;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .extract-status {
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-top: 8px;
+      color: var(--terracotta-dark);
+    }
+
     .form-group {
       margin-bottom: 12px;
     }
@@ -439,6 +511,7 @@
       border-radius: 8px;
       font-family: inherit;
       font-size: 0.95rem;
+      background: #fff;
     }
 
     .form-row {
@@ -473,25 +546,22 @@
       </div>
     </header>
 
-    <!-- Search -->
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Search recipes, ingredients, or tags..." oninput="handleSearch()" />
       <button class="clear-btn" id="clearSearchBtn" onclick="clearSearch()">✕</button>
       <span style="color: var(--ink-muted); font-size: 1.1rem;">🔍</span>
     </div>
 
-    <!-- Quick Filters -->
     <div class="filter-row">
-      <button class="chip active" id="filterAll" onclick="setFilter('all')">All Recipes</button>
+      <button class="chip active" id="filterAll" onclick="setFilter('all')">All</button>
+      <button class="chip" id="filterFav" onclick="setFilter('fav')">★ Favourites</button>
+      <button class="chip" id="filterSoon" onclick="setFilter('soon')">🍽️ To Eat Soon</button>
       <button class="chip" id="filterMade" onclick="setFilter('made')">✓ Tried & Tested</button>
       <button class="chip" id="filterUntried" onclick="setFilter('untried')">To Try</button>
       <span class="sync-status" id="syncStatus">Loading...</span>
     </div>
 
-    <!-- Search Results List -->
     <div class="recipe-list" id="recipeList"></div>
-
-    <!-- Active Recipe Detail Card -->
     <div id="recipeDetail"></div>
   </div>
 
@@ -502,6 +572,19 @@
         <h2 style="margin:0; font-size:1.3rem;">Add New Recipe</h2>
         <button class="btn-secondary" onclick="closeModal()">✕</button>
       </div>
+
+      <!-- Screenshot Auto-Fill Box -->
+      <div class="screenshot-box">
+        <div style="font-weight:800; font-size:0.98rem;">📸 Auto-Fill from Screenshots</div>
+        <p>Select 1 to 3 recipe screenshots (Instagram, BBC Good Food, etc.) to extract ingredients & steps automatically.</p>
+        <input type="file" id="screenshotInput" accept="image/*" multiple style="display:none;" onchange="handleScreenshots(event)" />
+        <button type="button" class="btn-secondary" id="pickImagesBtn" onclick="document.getElementById('screenshotInput').click()">
+          Choose Screenshots (Max 3)
+        </button>
+        <div class="thumb-strip" id="thumbStrip"></div>
+        <div class="extract-status" id="extractStatus"></div>
+      </div>
+
       <form id="addRecipeForm" onsubmit="submitNewRecipe(event)">
         <div class="form-group">
           <label>Recipe Title *</label>
@@ -546,16 +629,16 @@ Shallow fry until golden."></textarea>
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURATION: Paste your Google Apps Script Web App URL below
-    // =========================================================================
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzxN5RQr9WX3lKJR0XjVgeobfUgpR-XKTKtIfkOTWmNFXWl9S05IhX0c35LwXsIq7DifQ/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzxN5RQr9WX31KJR0XjVgeobfUgpR-XKTKtIfkOTWmNFXW19S05IhX0c35LwXsIq7DifQ/exec";
 
     let allRecipes = [];
     let selectedId = null;
     let currentFilter = 'all';
 
-    // Load cached recipes immediately so kitchen tablet works offline
+    function isTrue(val) {
+      return val === true || String(val).toUpperCase() === 'TRUE';
+    }
+
     function init() {
       const cached = localStorage.getItem('daves_cookbook_cache');
       if (cached) {
@@ -572,12 +655,6 @@ Shallow fry until golden."></textarea>
     }
 
     async function fetchRecipes(manual) {
-      if (APPS_SCRIPT_URL.includes("PASTE_YOUR")) {
-        setStatus('Demo mode (Add Apps Script URL to sync)');
-        if (allRecipes.length === 0) loadFallbackDemo();
-        return;
-      }
-
       if (manual) setStatus('Syncing...');
       try {
         const res = await fetch(APPS_SCRIPT_URL);
@@ -597,25 +674,6 @@ Shallow fry until golden."></textarea>
       }
     }
 
-    function loadFallbackDemo() {
-      allRecipes = [
-        {
-          ID: "001",
-          Title: "Teriyaki Chicken Thighs",
-          Tags: "chicken, quick, weekday, asian, gluten-free",
-          Prep_Time: "10 mins",
-          Cook_Time: "15 mins",
-          Ingredients: "600g boneless skinless chicken thighs|3 tbsp tamari (gluten-free soy sauce)|1.5 tbsp mirin|1 tbsp honey or sugar-free syrup|1 tsp grated fresh ginger|1 clove garlic, minced|1 tsp sesame oil",
-          Method: "1. Pat chicken thighs dry and trim excess fat.|2. Whisk tamari, mirin, honey, ginger, garlic, and sesame oil in a small bowl.|3. Sear chicken thighs over medium-high heat (5-6 mins per side).|4. Pour in sauce and bubble 1-2 mins until glossy and thickened.|5. Slice and serve with steamed greens.",
-          Source_Notes: "Works great with steamed tenderstem broccoli or pak choi",
-          Recipe_Made: true,
-          Improvement_Notes: "Score the thicker parts of the thighs so they cook evenly and absorb more glaze."
-        }
-      ];
-      selectedId = "001";
-      render();
-    }
-
     function handleSearch() {
       const q = document.getElementById('searchInput').value;
       document.getElementById('clearSearchBtn').style.display = q ? 'inline-block' : 'none';
@@ -631,6 +689,8 @@ Shallow fry until golden."></textarea>
     function setFilter(type) {
       currentFilter = type;
       document.getElementById('filterAll').classList.toggle('active', type === 'all');
+      document.getElementById('filterFav').classList.toggle('active', type === 'fav');
+      document.getElementById('filterSoon').classList.toggle('active', type === 'soon');
       document.getElementById('filterMade').classList.toggle('active', type === 'made');
       document.getElementById('filterUntried').classList.toggle('active', type === 'untried');
       render();
@@ -639,9 +699,14 @@ Shallow fry until golden."></textarea>
     function getFilteredRecipes() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       return allRecipes.filter(r => {
-        const isMade = r.Recipe_Made === true || String(r.Recipe_Made).toUpperCase() === 'TRUE';
-        if (currentFilter === 'made' && !isMade) return false;
-        if (currentFilter === 'untried' && isMade) return false;
+        const made = isTrue(r.Recipe_Made);
+        const fav = isTrue(r.Favourite);
+        const soon = isTrue(r.To_Eat_Soon);
+
+        if (currentFilter === 'fav' && !fav) return false;
+        if (currentFilter === 'soon' && !soon) return false;
+        if (currentFilter === 'made' && !made) return false;
+        if (currentFilter === 'untried' && made) return false;
 
         if (!q) return true;
         const haystack = [r.Title, r.Tags, r.Ingredients, r.Source_Notes].join(' ').toLowerCase();
@@ -660,18 +725,24 @@ Shallow fry until golden."></textarea>
         return;
       }
 
-      // Ensure selectedId is in filtered list
       if (!filtered.some(r => String(r.ID) === String(selectedId))) {
         selectedId = filtered[0].ID;
       }
 
       listEl.innerHTML = filtered.map(r => {
         const isSelected = String(r.ID) === String(selectedId);
-        const isMade = r.Recipe_Made === true || String(r.Recipe_Made).toUpperCase() === 'TRUE';
+        const made = isTrue(r.Recipe_Made);
+        const fav = isTrue(r.Favourite);
+        const soon = isTrue(r.To_Eat_Soon);
+
         return `
           <div class="recipe-item ${isSelected ? 'selected' : ''}" onclick="selectRecipe('${r.ID}')">
             <div><span class="bullet">•</span>${escapeHtml(r.Title)}</div>
-            ${isMade ? '<span class="mini-badge">✓ Made</span>' : ''}
+            <div class="badge-group">
+              ${fav ? '<span class="mini-badge badge-fav">★ Fav</span>' : ''}
+              ${soon ? '<span class="mini-badge badge-soon">🍽️ Soon</span>' : ''}
+              ${made ? '<span class="mini-badge badge-made">✓ Made</span>' : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -686,7 +757,9 @@ Shallow fry until golden."></textarea>
     }
 
     function renderDetail(r) {
-      const isMade = r.Recipe_Made === true || String(r.Recipe_Made).toUpperCase() === 'TRUE';
+      const made = isTrue(r.Recipe_Made);
+      const fav = isTrue(r.Favourite);
+      const soon = isTrue(r.To_Eat_Soon);
       const ingredients = String(r.Ingredients || '').split('|').map(s => s.trim()).filter(Boolean);
       const steps = String(r.Method || '').split('|').map(s => s.trim().replace(/^\d+\.\s*/, '')).filter(Boolean);
 
@@ -694,13 +767,31 @@ Shallow fry until golden."></textarea>
         <div class="recipe-card">
           <div class="card-header">
             <h2 class="card-title">${escapeHtml(r.Title)}</h2>
-            <button class="made-toggle ${isMade ? 'checked' : ''}" onclick="toggleMade('${r.ID}')">
-              <div class="made-box">${isMade ? '✓' : ''}</div>
-              <div>
-                <div style="font-weight:700;">Recipe Made</div>
-                <div style="font-size:0.75rem;">${isMade ? 'Tried & Tested' : 'Not made yet'}</div>
-              </div>
-            </button>
+            <div class="status-toggles">
+              <button class="status-btn ${made ? 'made-active' : ''}" onclick="toggleFlag('${r.ID}', 'Recipe_Made', 'recipe_made')">
+                <div class="status-box">${made ? '✓' : ''}</div>
+                <div>
+                  <div style="font-weight:700;">Recipe Made</div>
+                  <div style="font-size:0.74rem;">${made ? 'Tried & Tested' : 'Not made yet'}</div>
+                </div>
+              </button>
+
+              <button class="status-btn ${fav ? 'fav-active' : ''}" onclick="toggleFlag('${r.ID}', 'Favourite', 'favourite')">
+                <div class="status-box">${fav ? '★' : ''}</div>
+                <div>
+                  <div style="font-weight:700;">Favourite</div>
+                  <div style="font-size:0.74rem;">${fav ? 'Top Pick' : 'Add to favourites'}</div>
+                </div>
+              </button>
+
+              <button class="status-btn ${soon ? 'soon-active' : ''}" onclick="toggleFlag('${r.ID}', 'To_Eat_Soon', 'to_eat_soon')">
+                <div class="status-box">${soon ? '🍽️' : ''}</div>
+                <div>
+                  <div style="font-weight:700;">To Eat Soon</div>
+                  <div style="font-size:0.74rem;">${soon ? 'On Menu' : 'Queue up'}</div>
+                </div>
+              </button>
+            </div>
           </div>
 
           <div class="meta-bar">
@@ -738,24 +829,21 @@ Shallow fry until golden."></textarea>
       `;
     }
 
-    async function toggleMade(id) {
+    async function toggleFlag(id, fieldKey, apiKey) {
       const recipe = allRecipes.find(r => String(r.ID) === String(id));
       if (!recipe) return;
-      const current = recipe.Recipe_Made === true || String(recipe.Recipe_Made).toUpperCase() === 'TRUE';
-      const nextState = !current;
+      const nextState = !isTrue(recipe[fieldKey]);
 
-      recipe.Recipe_Made = nextState;
+      recipe[fieldKey] = nextState;
       localStorage.setItem('daves_cookbook_cache', JSON.stringify(allRecipes));
       render();
 
-      if (!APPS_SCRIPT_URL.includes("PASTE_YOUR")) {
-        setStatus('Saving...');
-        await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'update', id: id, recipe_made: nextState })
-        });
-        setStatus('Saved to Sheet');
-      }
+      setStatus('Saving...');
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'update', id: id, [apiKey]: nextState })
+      });
+      setStatus('Saved to Sheet');
     }
 
     async function saveNotes(id) {
@@ -768,14 +856,102 @@ Shallow fry until golden."></textarea>
       const statusEl = document.getElementById('noteSaveStatus');
       statusEl.textContent = 'Saving...';
 
-      if (!APPS_SCRIPT_URL.includes("PASTE_YOUR")) {
-        await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'update', id: id, improvement_notes: notes })
-        });
-      }
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'update', id: id, improvement_notes: notes })
+      });
       statusEl.textContent = '✓ Saved!';
       setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 2500);
+    }
+
+    // =========================================================================
+    // SCREENSHOT RESIZING & GEMINI EXTRACTION
+    // =========================================================================
+    function compressImage(file, maxDim = 1280, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({
+              dataUrl: dataUrl,
+              mimeType: 'image/jpeg',
+              base64: dataUrl.split(',')[1]
+            });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleScreenshots(event) {
+      const files = Array.from(event.target.files || []).slice(0, 3);
+      if (files.length === 0) return;
+
+      const statusEl = document.getElementById('extractStatus');
+      const thumbStrip = document.getElementById('thumbStrip');
+      const pickBtn = document.getElementById('pickImagesBtn');
+
+      pickBtn.disabled = true;
+      thumbStrip.innerHTML = '';
+      statusEl.textContent = 'Preparing ' + files.length + ' screenshot(s)...';
+
+      try {
+        const compressed = await Promise.all(files.map(f => compressImage(f)));
+        thumbStrip.innerHTML = compressed
+          .map(c => `<img src="${c.dataUrl}" alt="Screenshot preview" />`)
+          .join('');
+
+        statusEl.textContent = 'Reading recipe with Gemini...';
+
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'extract',
+            images: compressed.map(c => ({ mimeType: c.mimeType, base64: c.base64 }))
+          })
+        });
+
+        const data = await res.json();
+        if (data.status === 'success' && data.recipe) {
+          const r = data.recipe;
+          document.getElementById('newTitle').value = r.title || '';
+          document.getElementById('newPrep').value = r.prep_time || '';
+          document.getElementById('newCook').value = r.cook_time || '';
+          document.getElementById('newTags').value = r.tags || '';
+          document.getElementById('newIngredients').value = Array.isArray(r.ingredients) ? r.ingredients.join('\n') : (r.ingredients || '');
+          document.getElementById('newMethod').value = Array.isArray(r.method) ? r.method.join('\n') : (r.method || '');
+          document.getElementById('newSource').value = r.source_notes || '';
+          statusEl.textContent = '✓ Recipe extracted! Review fields below and click Save.';
+        } else {
+          statusEl.textContent = 'Error: ' + (data.message || 'Could not read screenshots');
+        }
+      } catch (err) {
+        statusEl.textContent = 'Upload failed: ' + err.message;
+      } finally {
+        pickBtn.disabled = false;
+        event.target.value = '';
+      }
     }
 
     function openModal() {
@@ -784,6 +960,8 @@ Shallow fry until golden."></textarea>
 
     function closeModal() {
       document.getElementById('addModal').classList.remove('open');
+      document.getElementById('thumbStrip').innerHTML = '';
+      document.getElementById('extractStatus').textContent = '';
     }
 
     async function submitNewRecipe(e) {
@@ -803,27 +981,11 @@ Shallow fry until golden."></textarea>
         source_notes: document.getElementById('newSource').value.trim()
       };
 
-      if (!APPS_SCRIPT_URL.includes("PASTE_YOUR")) {
-        await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        await fetchRecipes(true);
-      } else {
-        payload.ID = String(allRecipes.length + 1).padStart(3, '0');
-        payload.Title = payload.title;
-        payload.Prep_Time = payload.prep_time;
-        payload.Cook_Time = payload.cook_time;
-        payload.Tags = payload.tags;
-        payload.Ingredients = payload.ingredients;
-        payload.Method = payload.method;
-        payload.Source_Notes = payload.source_notes;
-        payload.Recipe_Made = false;
-        payload.Improvement_Notes = '';
-        allRecipes.push(payload);
-        selectedId = payload.ID;
-        render();
-      }
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      await fetchRecipes(true);
 
       document.getElementById('addRecipeForm').reset();
       btn.disabled = false;
